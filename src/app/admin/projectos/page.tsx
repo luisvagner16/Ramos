@@ -1,0 +1,59 @@
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import ImageField from "@/components/ImageField";
+import { saveProject, deleteProject } from "../actions";
+
+type P = { id?: string; title?: string; category?: string; location?: string; year?: string; image?: string; sortOrder?: number; featured?: boolean; published?: boolean };
+
+function ProjectForm({ p, isNew }: { p: P; isNew?: boolean }) {
+  return (
+    <form action={saveProject} className="item">
+      {p.id && <input type="hidden" name="id" value={p.id} />}
+      <label>Título<input name="title" defaultValue={p.title} required /></label>
+      <div className="two">
+        <label>Categoria<input name="category" defaultValue={p.category} placeholder="Residencial" /></label>
+        <label>Local<input name="location" defaultValue={p.location} placeholder="Talatona, Luanda" /></label>
+      </div>
+      <div className="two">
+        <label>Ano<input name="year" defaultValue={p.year} /></label>
+        <label>Ordem<input name="sortOrder" type="number" defaultValue={p.sortOrder ?? 0} /></label>
+      </div>
+      <div className="field">
+        <span className="lbl">Fotografia</span>
+        <ImageField name="image" defaultValue={p.image ?? ""} />
+      </div>
+      <div className="row">
+        <label className="check"><input name="featured" type="checkbox" defaultChecked={p.featured} /> Destacar na página inicial</label>
+        <label className="check"><input name="published" type="checkbox" defaultChecked={p.published ?? true} /> Publicado</label>
+      </div>
+      <div className="row">
+        <button className="btn dark sm" type="submit">{isNew ? "Criar projecto" : "Guardar"}</button>
+        {!isNew && <button className="btn danger sm" type="submit" formAction={deleteProject} formNoValidate>Apagar</button>}
+      </div>
+    </form>
+  );
+}
+
+export default async function Projectos({ searchParams }: { searchParams: { ok?: string; erro?: string } }) {
+  await requireAdmin();
+  const projects = await db.project.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
+
+  return (
+    <>
+      <h1>Projectos</h1>
+      <p className="muted">Na página inicial aparecem até 3 projectos: os destacados primeiro, depois por ordem.</p>
+      {searchParams.ok && <p className="ok" role="status">Alterações guardadas.</p>}
+      {searchParams.erro && <p className="err" role="alert">O projecto precisa de um título.</p>}
+
+      <details className="newbox">
+        <summary className="btn dark">Novo projecto</summary>
+        <ProjectForm p={{ sortOrder: projects.length + 1, featured: false }} isNew />
+      </details>
+
+      {projects.map((p) => (
+        <ProjectForm key={p.id} p={p} />
+      ))}
+      {projects.length === 0 && <p className="muted">Ainda não há projectos.</p>}
+    </>
+  );
+}
