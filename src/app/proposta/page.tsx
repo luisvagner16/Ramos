@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getContent } from "@/lib/content";
+import { getContent, listFrom } from "@/lib/content";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import InquiryForm from "@/components/InquiryForm";
@@ -20,11 +20,12 @@ export default async function Proposta({ searchParams }: { searchParams: { envia
     db.service.findMany({ where: { published: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { title: true } }),
   ]);
   const titles = services.map((s) => s.title);
+  const steps = listFrom(c, "step");
   const wanted = String(searchParams.servico ?? "");
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader c={c} />
       <main id="conteudo" className="sec page-top">
         <div className="wrap contact-grid">
           <div>
@@ -33,6 +34,19 @@ export default async function Proposta({ searchParams }: { searchParams: { envia
             <address className="contact-info">
               <ContactLinks c={c} />
             </address>
+            {steps.length > 0 && (
+              <section className="next">
+                <h2>O que acontece a seguir</h2>
+                <ol>
+                  {steps.map((s) => (
+                    <li key={s.title}>
+                      <strong>{s.title}</strong>
+                      <p>{s.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
 
           {searchParams.enviado ? (

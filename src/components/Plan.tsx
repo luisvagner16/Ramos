@@ -55,7 +55,71 @@ function Tree({ x, y, r, kind, fill, turn }: Spot) {
   );
 }
 
-export default function Plan({ seed, className = "" }: { seed: string; className?: string }) {
+/** Pátio murado: lajes, tanque redondo ao centro e canteiros à volta. */
+function Courtyard({ seed }: { seed: string }) {
+  const rnd = random(seed);
+  const spots: Spot[] = [];
+  const add = (x: number, y: number, r: number, kind: number) => spots.push({ x, y, r, kind, fill: GREENS[Math.floor(rnd() * GREENS.length)], turn: rnd() * 60 });
+  for (const y of [78, H - 78]) for (let x = 92; x < W - 60; x += 88) add(x + rnd() * 16, y + rnd() * 14 - 7, 26 + rnd() * 18, Math.floor(rnd() * 3));
+  for (const x of [84, W - 84]) for (let y = 176; y < H - 130; y += 78) add(x + rnd() * 12 - 6, y, 24 + rnd() * 14, Math.floor(rnd() * 3));
+  for (const [x, y] of [[262, 218], [538, 218], [262, 422], [538, 422]]) add(x, y, 58, 0);
+  let slabs = "";
+  for (let x = 140; x <= W - 140; x += 52) slabs += `M${x} 136V${H - 136}`;
+  for (let y = 136; y <= H - 136; y += 46) slabs += `M140 ${y}H${W - 140}`;
+  return (
+    <>
+      <path d={`M0 0H${W}V${H}H0Z`} fill="#b7cba8" />
+      <path d={`M22 22H${W - 22}V${H - 22}H22Z`} stroke="#fbfbf8" strokeWidth="16" />
+      <path d={`M140 136H${W - 140}V${H - 136}H140Z`} fill="#eeebdf" />
+      <path d={slabs} stroke="#d3d1c0" strokeWidth="1.5" />
+      <circle cx={W / 2} cy={H / 2} r="74" fill="#9fc3c4" stroke="#fff" strokeWidth="12" />
+      <circle cx={W / 2} cy={H / 2} r="42" stroke="#fff" strokeOpacity="0.6" strokeWidth="2" />
+      <circle cx={W / 2} cy={H / 2} r="16" stroke="#fff" strokeOpacity="0.8" strokeWidth="2" />
+      {spots.map((s, i) => (
+        <Tree key={i} {...s} />
+      ))}
+    </>
+  );
+}
+
+/** Alameda: rua direita, árvores alinhadas e relvados aparados em faixas. */
+function Avenue({ seed }: { seed: string }) {
+  const rnd = random(seed);
+  const fill = GREENS[Math.floor(rnd() * 3)];
+  const spots: Spot[] = [];
+  for (const y of [236, 404]) for (let x = 50; x < W + 40; x += 100) spots.push({ x, y, r: 40, kind: 1, fill, turn: rnd() * 60 });
+  for (const y of [44, H - 44]) for (let x = 20; x < W + 20; x += 62) spots.push({ x, y, r: 20 + rnd() * 8, kind: Math.floor(rnd() * 3), fill: GREENS[Math.floor(rnd() * GREENS.length)], turn: rnd() * 60 });
+  let mown = "";
+  for (let x = 0; x < W; x += 80) mown += `M${x} 84h40v108h-40ZM${x} 448h40v108h-40Z`;
+  return (
+    <>
+      <path d={`M0 0H${W}V${H}H0Z`} fill="#cfdcc4" />
+      <path d={`M0 84H${W}V192H0ZM0 448H${W}V556H0Z`} fill="#a9c690" />
+      <path d={mown} fill="#b8d1a1" />
+      <path d={`M0 278H${W}V362H0Z`} fill="#f4f3ec" />
+      <path d={`M0 278H${W}M0 362H${W}`} stroke="#a9b99b" strokeWidth="5" />
+      <path d={`M0 320H${W}`} stroke="#c9cbbd" strokeWidth="3" strokeDasharray="26 22" />
+      <path d={`M350 84V278M450 84V278M350 362V556M450 362V556`} stroke="#f4f3ec" strokeWidth="16" />
+      {spots.map((s, i) => (
+        <Tree key={i} {...s} />
+      ))}
+    </>
+  );
+}
+
+/** `type` é a categoria do projecto: escolhe o tipo de terreno a desenhar. */
+export default function Plan({ seed, type = "" }: { seed: string; type?: string }) {
+  const Layout = /p[áa]tio|interior/i.test(type) ? Courtyard : /manuten|condom|empres|corporat|p[úu]blic|urban/i.test(type) ? Avenue : null;
+  if (Layout)
+    return (
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
+        <Layout seed={seed} />
+      </svg>
+    );
+  return <Garden seed={seed} />;
+}
+
+function Garden({ seed }: { seed: string }) {
   const rnd = random(seed);
   const between = (a: number, b: number) => a + rnd() * (b - a);
 
@@ -104,7 +168,7 @@ export default function Plan({ seed, className = "" }: { seed: string; className
   }
 
   return (
-    <svg className={className} viewBox={view} preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
+    <svg viewBox={view} preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
       <g transform={flip}>
         <path d={`M0 0H${W}V${H}H0Z`} fill="#cfdcc4" />
         <path d={contours} stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" />

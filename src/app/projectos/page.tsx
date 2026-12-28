@@ -25,7 +25,7 @@ export default async function Projectos({ searchParams }: { searchParams: { cate
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader c={c} />
       <main id="conteudo" className="sec page-top">
         <div className="wrap">
           <Title as="h1" main={c.projects_title} accent={c.projects_title_accent} />

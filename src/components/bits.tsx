@@ -1,15 +1,20 @@
 import Link from "next/link";
+import Elevation from "./Elevation";
 import Plan from "./Plan";
 
-/** Fotografia do conteúdo. Sem fotografia, mostra uma planta de jardim desenhada. */
-export function Pic({ src, alt = "", seed, className = "", eager = false }: { src?: string; alt?: string; seed: string; className?: string; eager?: boolean }) {
+type PicProps = { src?: string; alt?: string; seed?: string; type?: string; className?: string; eager?: boolean };
+
+/** Fotografia do conteúdo. Sem fotografia, desenha a planta do projecto (`seed`) ou, sem `seed`, um alçado. */
+export function Pic({ src, alt = "", seed, type, className = "", eager = false }: PicProps) {
   return (
     <div className={`pic ${className}`}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" />
+      ) : seed ? (
+        <Plan seed={seed} type={type} />
       ) : (
-        <Plan seed={seed} />
+        <Elevation />
       )}
     </div>
   );
@@ -42,7 +47,7 @@ export function ProjectCard({ p, as: Heading = "h3" }: { p: ProjectInfo; as?: "h
   const meta = [p.category, p.location, p.year].filter(Boolean).join(" · ");
   return (
     <article className="proj">
-      <Pic src={p.image} alt={p.title} seed={p.title} />
+      <Pic src={p.image} alt={p.title} seed={p.title} type={p.category} />
       <Heading>{p.title}</Heading>
       {meta && <p>{meta}</p>}
     </article>

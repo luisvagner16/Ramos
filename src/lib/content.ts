@@ -28,7 +28,7 @@ export const GROUPS: Group[] = [
         value: "Criamos e cuidamos de paisagens excepcionais, pensadas para o clima, a cultura e o futuro de Angola.",
       },
       { key: "hero_cta", label: "Texto do segundo botão", type: "text", value: "Conheça o nosso trabalho" },
-      { key: "hero_image", label: "Fotografia", type: "image", value: "", hint: "Mínimo 1400 px de largura. O recorte adapta-se ao ecrã: deixe o essencial ao centro." },
+      { key: "hero_image", label: "Fotografia", type: "image", value: "", hint: "Mínimo 1920 px de largura, formato horizontal. O texto cobre o canto inferior esquerdo: deixe o essencial à direita." },
       { key: "hero_since_label", label: "Antiguidade — legenda", type: "text", value: "Desde" },
       { key: "hero_since", label: "Antiguidade — ano", type: "text", value: "2017" },
       { key: "hero_place", label: "Local", type: "text", value: "Luanda, Angola" },
@@ -102,6 +102,22 @@ export const GROUPS: Group[] = [
     ],
   },
   {
+    id: "sectors",
+    title: "Para quem trabalhamos",
+    fields: [
+      { key: "sectors_title", label: "Título", type: "text", value: "Para quem trabalhamos", hint: "Apague o título de um tipo de cliente para o esconder." },
+      { key: "sectors_image", label: "Imagem", type: "image", value: "", hint: "Formato horizontal." },
+      { key: "sector1_title", label: "Cliente 1 — título", type: "text", value: "Residências" },
+      { key: "sector1_text", label: "Cliente 1 — texto", type: "textarea", value: "Jardins, pátios e zonas de piscina de moradias." },
+      { key: "sector2_title", label: "Cliente 2 — título", type: "text", value: "Condomínios" },
+      { key: "sector2_text", label: "Cliente 2 — texto", type: "textarea", value: "Zonas comuns, alamedas e relvados com manutenção regular." },
+      { key: "sector3_title", label: "Cliente 3 — título", type: "text", value: "Empresas e hotelaria" },
+      { key: "sector3_text", label: "Cliente 3 — texto", type: "textarea", value: "Entradas, esplanadas e espaços de recepção cuidados todo o ano." },
+      { key: "sector4_title", label: "Cliente 4 — título", type: "text", value: "Instituições" },
+      { key: "sector4_text", label: "Cliente 4 — texto", type: "textarea", value: "Escolas, edifícios públicos e espaços abertos à comunidade." },
+    ],
+  },
+  {
     id: "process",
     title: "Como trabalhamos",
     fields: [
@@ -171,3 +187,7 @@ export const getContent = cache(async (): Promise<Content> => {
   for (const r of rows) if (r.key in out) out[r.key] = r.value;
   return out;
 });
+
+/** Entradas numeradas (`step1_title`, `step1_text`, ...) com título preenchido. */
+export const listFrom = (c: Content, prefix: "step" | "sector") =>
+  [1, 2, 3, 4].map((n) => ({ title: c[`${prefix}${n}_title`], text: c[`${prefix}${n}_text`] })).filter((i) => i.title);

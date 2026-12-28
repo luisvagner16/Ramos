@@ -12,7 +12,10 @@ const links = [
   { href: "/#contacto", label: "Contacto" },
 ];
 
-export default function SiteHeader() {
+type Contacts = { contact_phone?: string; contact_email?: string; contact_address?: string };
+
+export default function SiteHeader({ c }: { c: Contacts }) {
+  const tel = c.contact_phone?.replace(/\s+/g, "");
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -28,6 +31,13 @@ export default function SiteHeader() {
       <a href="#conteudo" className="skip">
         Saltar para o conteúdo
       </a>
+      <div className="topbar">
+        <div className="wrap">
+          {c.contact_address && <span>{c.contact_address}</span>}
+          {c.contact_email && <a href={`mailto:${c.contact_email}`}>{c.contact_email}</a>}
+          {tel && <a href={`tel:${tel}`}>{c.contact_phone}</a>}
+        </div>
+      </div>
       <div className="wrap bar">
         <Brand />
         <button type="button" className="menu-btn" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
@@ -42,6 +52,11 @@ export default function SiteHeader() {
           <Link href="/proposta" className="btn primary" aria-current={path === "/proposta" ? "page" : undefined}>
             Pedir proposta
           </Link>
+          {tel && (
+            <a href={`tel:${tel}`} className="btn outline only-mobile">
+              Ligar {c.contact_phone}
+            </a>
+          )}
         </nav>
       </div>
     </header>
