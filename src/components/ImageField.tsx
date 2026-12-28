@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function ImageField({ name, defaultValue = "" }: { name: string; defaultValue?: string }) {
+export default function ImageField({ id, name, defaultValue = "" }: { id?: string; name: string; defaultValue?: string }) {
   const [url, setUrl] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -42,19 +42,19 @@ export default function ImageField({ name, defaultValue = "" }: { name: string; 
         <div className="imgfield-empty">Sem imagem</div>
       )}
       <div className="imgfield-ctl">
-        <input type="text" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… ou envie um ficheiro" />
+        <input id={id} aria-label={id ? undefined : "Endereço da imagem"} type="text" name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… ou envie um ficheiro" />
         <div className="row">
-          <label className="btn ghost">
+          <label className="btn outline sm">
             {busy ? "A enviar…" : "Enviar imagem"}
-            <input type="file" accept="image/*" onChange={onFile} hidden />
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={onFile} className="sr" disabled={busy} />
           </label>
           {url && (
-            <button type="button" className="btn ghost" onClick={() => setUrl("")}>
+            <button type="button" className="btn outline sm" onClick={() => setUrl("")}>
               Remover
             </button>
           )}
         </div>
-        {err && <p className="err">{err}</p>}
+        {err && <p className="err" role="alert">{err}</p>}
       </div>
     </div>
   );

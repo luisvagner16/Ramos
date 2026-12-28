@@ -1,9 +1,10 @@
+import SubmitButton from "@/components/SubmitButton";
 import { login } from "../auth-actions";
 
 export default function LoginPage({ searchParams }: { searchParams: { erro?: string } }) {
   return (
     <form action={login} className="login">
-      <span className="mono">R/C</span>
+      <span className="mono" aria-hidden>R/C</span>
       <h1>Entrar na administração</h1>
       {searchParams.erro && (
         <p className="err" role="alert">
@@ -18,9 +19,7 @@ export default function LoginPage({ searchParams }: { searchParams: { erro?: str
         Palavra-passe
         <input name="password" type="password" required autoComplete="current-password" />
       </label>
-      <button className="btn dark" type="submit">
-        Entrar
-      </button>
+      <SubmitButton>Entrar</SubmitButton>
     </form>
   );
 }

@@ -1,13 +1,15 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import ImageField from "@/components/ImageField";
+import SubmitButton from "@/components/SubmitButton";
+import { Pic } from "@/components/bits";
 import { saveProject, deleteProject } from "../actions";
 
 type P = { id?: string; title?: string; category?: string; location?: string; year?: string; image?: string; sortOrder?: number; featured?: boolean; published?: boolean };
 
 function ProjectForm({ p, isNew }: { p: P; isNew?: boolean }) {
   return (
-    <form action={saveProject} className="item">
+    <form action={saveProject} className={isNew ? "item" : undefined}>
       {p.id && <input type="hidden" name="id" value={p.id} />}
       <label>Título<input name="title" defaultValue={p.title} required /></label>
       <div className="two">
@@ -27,8 +29,8 @@ function ProjectForm({ p, isNew }: { p: P; isNew?: boolean }) {
         <label className="check"><input name="published" type="checkbox" defaultChecked={p.published ?? true} /> Publicado</label>
       </div>
       <div className="row">
-        <button className="btn dark sm" type="submit">{isNew ? "Criar projecto" : "Guardar"}</button>
-        {!isNew && <button className="btn danger sm" type="submit" formAction={deleteProject} formNoValidate>Apagar</button>}
+        <SubmitButton>{isNew ? "Criar projecto" : "Guardar"}</SubmitButton>
+        {!isNew && <SubmitButton className="btn danger" formAction={deleteProject} formNoValidate confirm={`Apagar o projecto "${p.title}"? Esta acção não pode ser desfeita.`}>Apagar</SubmitButton>}
       </div>
     </form>
   );
@@ -46,12 +48,23 @@ export default async function Projectos({ searchParams }: { searchParams: { ok?:
       {searchParams.erro && <p className="err" role="alert">O projecto precisa de um título.</p>}
 
       <details className="newbox">
-        <summary className="btn dark">Novo projecto</summary>
+        <summary className="btn primary">Novo projecto</summary>
         <ProjectForm p={{ sortOrder: projects.length + 1, featured: false }} isNew />
       </details>
 
       {projects.map((p) => (
-        <ProjectForm key={p.id} p={p} />
+        <details key={p.id} className="entry">
+          <summary>
+            <span className="entry-thumb"><Pic src={p.image} seed={p.title} /></span>
+            <span className="entry-txt">
+              {p.title}
+              <small className="muted">{[p.category, p.location, p.year].filter(Boolean).join(" · ")}</small>
+            </span>
+            {p.featured && <span className="pill">Destaque</span>}
+            {!p.published && <span className="pill oculto">Oculto</span>}
+          </summary>
+          <ProjectForm p={p} />
+        </details>
       ))}
       {projects.length === 0 && <p className="muted">Ainda não há projectos.</p>}
     </>

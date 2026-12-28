@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { GROUPS, getContent } from "@/lib/content";
 import ImageField from "@/components/ImageField";
+import SubmitButton from "@/components/SubmitButton";
 import { saveContent } from "../actions";
 
 export default async function Conteudo({ searchParams }: { searchParams: { ok?: string } }) {
@@ -11,9 +12,7 @@ export default async function Conteudo({ searchParams }: { searchParams: { ok?: 
     <form action={saveContent}>
       <div className="bar-top">
         <h1>Conteúdo do site</h1>
-        <button className="btn dark" type="submit">
-          Guardar alterações
-        </button>
+        <SubmitButton>Guardar alterações</SubmitButton>
       </div>
       {searchParams.ok && (
         <p className="ok" role="status">
@@ -21,31 +20,26 @@ export default async function Conteudo({ searchParams }: { searchParams: { ok?: 
         </p>
       )}
 
-      {GROUPS.map((g) => (
-        <fieldset key={g.id} className="group">
-          <legend>{g.title}</legend>
-          {g.fields.map((f) => (
-            <div key={f.key} className="field">
-              <label htmlFor={f.key}>{f.label}</label>
-              {f.type === "textarea" ? (
-                <textarea id={f.key} name={f.key} rows={3} defaultValue={c[f.key]} />
-              ) : f.type === "image" ? (
-                <ImageField name={f.key} defaultValue={c[f.key]} />
-              ) : (
-                <input id={f.key} name={f.key} defaultValue={c[f.key]} />
-              )}
-              {f.hint && <small className="muted">{f.hint}</small>}
-            </div>
-          ))}
-        </fieldset>
+      {GROUPS.map((g, i) => (
+        <details key={g.id} className="group" open={i === 0}>
+          <summary>{g.title}</summary>
+          <div className="group-body">
+            {g.fields.map((f) => (
+              <div key={f.key} className="field">
+                <label htmlFor={f.key}>{f.label}</label>
+                {f.type === "textarea" ? (
+                  <textarea id={f.key} name={f.key} rows={3} defaultValue={c[f.key]} />
+                ) : f.type === "image" ? (
+                  <ImageField id={f.key} name={f.key} defaultValue={c[f.key]} />
+                ) : (
+                  <input id={f.key} name={f.key} defaultValue={c[f.key]} />
+                )}
+                {f.hint && <small className="muted">{f.hint}</small>}
+              </div>
+            ))}
+          </div>
+        </details>
       ))}
-
-      <div className="bar-top">
-        <span />
-        <button className="btn dark" type="submit">
-          Guardar alterações
-        </button>
-      </div>
     </form>
   );
 }

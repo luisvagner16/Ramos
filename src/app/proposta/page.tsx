@@ -1,82 +1,50 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { getContent } from "@/lib/content";
-import { submitInquiry } from "@/app/actions";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { Title } from "@/components/bits";
+import InquiryForm from "@/components/InquiryForm";
+import { ContactLinks } from "@/components/bits";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Pedir proposta — Ramos & Cunha" };
+export const metadata: Metadata = {
+  title: "Pedir proposta",
+  description: "Descreva o seu espaço e receba uma proposta de paisagismo, jardinagem ou manutenção da Ramos & Cunha.",
+  alternates: { canonical: "/proposta" },
+};
 
-export default async function Proposta({ searchParams }: { searchParams: { enviado?: string; erro?: string; servico?: string } }) {
+export default async function Proposta({ searchParams }: { searchParams: { enviado?: string; servico?: string | string[] } }) {
   const [c, services] = await Promise.all([
     getContent(),
-    db.service.findMany({ where: { published: true }, orderBy: [{ sortOrder: "asc" }], select: { title: true } }),
+    db.service.findMany({ where: { published: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { title: true } }),
   ]);
-  const selected = searchParams.servico ?? "";
+  const titles = services.map((s) => s.title);
+  const wanted = String(searchParams.servico ?? "");
 
   return (
     <>
       <SiteHeader />
-      <main className="sec paper page-top">
+      <main id="conteudo" className="sec page-top">
         <div className="wrap contact-grid">
           <div>
-            <p className="eyebrow">Contacto</p>
-            <Title as="h1" main="Vamos falar sobre o seu" accent="espaço." />
-            <div className="contact-info">
-              {c.contact_email && <a href={`mailto:${c.contact_email}`}>{c.contact_email}</a>}
-              {c.contact_phone && <a href={`tel:${c.contact_phone.replace(/\s+/g, "")}`}>{c.contact_phone}</a>}
-              {c.contact_address && <span>{c.contact_address}</span>}
-            </div>
+            <h1 className="h1">Fale-nos do seu espaço.</h1>
+            <p className="lead">Diga-nos onde fica, que tamanho tem e o que pretende. Se preferir, contacte-nos directamente.</p>
+            <address className="contact-info">
+              <ContactLinks c={c} />
+            </address>
           </div>
 
           {searchParams.enviado ? (
-            <div className="notice ok" role="status">
-              <h2 className="display">Pedido recebido.</h2>
-              <p>Obrigado. A nossa equipa responde-lhe em breve.</p>
+            <div className="panel" role="status">
+              <h2 className="h2">Pedido recebido.</h2>
+              <p>Obrigado. A nossa equipa vai analisar o pedido e responder para o contacto que indicou.</p>
+              <Link href="/projectos" className="btn outline">
+                Ver projectos
+              </Link>
             </div>
           ) : (
-            <form action={submitInquiry} className="form">
-              {searchParams.erro && (
-                <p className="err" role="alert">
-                  Verifique o nome, o email e a mensagem (mínimo 10 caracteres).
-                </p>
-              )}
-              <label>
-                Nome
-                <input name="name" required minLength={2} autoComplete="name" />
-              </label>
-              <div className="two">
-                <label>
-                  Email
-                  <input name="email" type="email" required autoComplete="email" />
-                </label>
-                <label>
-                  Telefone
-                  <input name="phone" type="tel" autoComplete="tel" />
-                </label>
-              </div>
-              <label>
-                Serviço
-                <select name="service" defaultValue={selected}>
-                  <option value="">Ainda não sei</option>
-                  {services.map((s) => (
-                    <option key={s.title} value={s.title}>
-                      {s.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Mensagem
-                <textarea name="message" rows={5} required minLength={10} />
-              </label>
-              <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
-              <button className="btn dark" type="submit">
-                Enviar pedido <span aria-hidden>↗</span>
-              </button>
-            </form>
+            <InquiryForm services={titles} selected={titles.includes(wanted) ? wanted : ""} />
           )}
         </div>
       </main>
