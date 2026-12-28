@@ -44,6 +44,8 @@ Escolhidas pela pesquisa de 2026-12-28 e ainda não confirmadas pela empresa (as
 - 2026-12-28: destaque com imagem a toda a largura e texto num painel verde. Substitui o destaque dividido e mantém o texto legível com qualquer imagem.
 - 2026-12-28: números logo a seguir ao destaque, barra de contactos no cabeçalho e secção "Para quem trabalhamos".
 - 2026-12-28: sem fotografia, o desenho depende da categoria do projecto (jardim, pátio ou alameda). O destaque usa um alçado (`src/components/Elevation.tsx`).
+- 2026-12-28: fotografias reduzidas no browser antes do envio (2000 px no lado maior), porque as de telemóvel passavam do limite de 4 MB e pesavam em ligações lentas.
+- 2026-12-28: imagem de partilha fixa com o nome da empresa, em vez da fotografia de destaque, que pode não existir.
 
 ## Open questions
 - Os quatro tipos de cliente de "Para quem trabalhamos" estão correctos? (assumido)

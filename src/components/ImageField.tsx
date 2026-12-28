@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { shrink } from "@/lib/shrink";
 
 export default function ImageField({ id, name, defaultValue = "" }: { id?: string; name: string; defaultValue?: string }) {
   const [url, setUrl] = useState(defaultValue);
@@ -11,16 +12,11 @@ export default function ImageField({ id, name, defaultValue = "" }: { id?: strin
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setErr("Imagem acima de 4 MB. Comprima-a primeiro.");
-      input.value = "";
-      return;
-    }
     setBusy(true);
     setErr("");
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", await shrink(file));
       const r = await fetch("/api/upload", { method: "POST", body: fd });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Falha no envio.");

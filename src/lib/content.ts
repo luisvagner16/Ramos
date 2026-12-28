@@ -68,6 +68,7 @@ export const GROUPS: Group[] = [
         type: "textarea",
         value: "Uma abordagem integrada para criar, implementar e preservar espaços verdes que evoluem com o tempo.",
       },
+      { key: "services_image", label: "Imagem", type: "image", value: "", hint: "Formato horizontal. Aparece ao lado da lista de serviços." },
     ],
   },
   {
@@ -98,6 +99,12 @@ export const GROUPS: Group[] = [
     fields: [
       { key: "projects_title", label: "Título", type: "text", value: "Paisagens com" },
       { key: "projects_title_accent", label: "Título (continuação)", type: "text", value: "propósito." },
+      {
+        key: "projects_intro",
+        label: "Texto de apoio (página Projectos)",
+        type: "textarea",
+        value: "Uma selecção de jardins, pátios e espaços verdes que projectámos e cuidamos.",
+      },
       { key: "projects_link", label: "Texto da ligação", type: "text", value: "Ver todos os projectos" },
     ],
   },

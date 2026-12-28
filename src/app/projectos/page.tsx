@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function Projectos({ searchParams }: { searchParams: { categoria?: string | string[] } }) {
   const [c, projects] = await Promise.all([
     getContent(),
-    db.project.findMany({ where: { published: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
+    db.project.findMany({ where: { published: true }, orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }] }),
   ]);
   const categories = [...new Set(projects.map((p) => p.category).filter(Boolean))];
   const wanted = String(searchParams.categoria ?? "");
@@ -29,6 +29,7 @@ export default async function Projectos({ searchParams }: { searchParams: { cate
       <main id="conteudo" className="sec page-top">
         <div className="wrap">
           <Title as="h1" main={c.projects_title} accent={c.projects_title_accent} />
+          {c.projects_intro && <p className="lead page-lead">{c.projects_intro}</p>}
           {categories.length > 1 && (
             <nav className="filters" aria-label="Filtrar por categoria">
               <Link href="/projectos" scroll={false} aria-current={current ? undefined : "true"}>
@@ -44,7 +45,7 @@ export default async function Projectos({ searchParams }: { searchParams: { cate
           {shown.length === 0 ? (
             <p className="empty">Ainda não há projectos publicados.</p>
           ) : (
-            <div className="proj-all">
+            <div className={current ? "proj-all" : "proj-all lead-first"}>
               {shown.map((p) => (
                 <ProjectCard key={p.id} p={p} as="h2" />
               ))}

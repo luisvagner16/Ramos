@@ -23,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: c.seo_title,
       description: c.seo_description,
       url: "/",
-      images: c.hero_image ? [c.hero_image] : undefined,
     },
   };
 }
@@ -127,6 +126,7 @@ export default async function Home() {
             <div className="aside-head">
               <Title main={c.services_title} accent={c.services_title_accent} />
               <p className="copy">{c.services_intro}</p>
+              <Pic src={c.services_image} />
             </div>
             {services.length === 0 ? (
               <p className="empty">Ainda não há serviços publicados.</p>
