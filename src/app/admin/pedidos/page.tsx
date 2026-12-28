@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { STATUS } from "@/lib/status";
+import SubmitButton from "@/components/SubmitButton";
 import { setInquiryStatus, deleteInquiry } from "../actions";
 
 export default async function Pedidos() {
@@ -21,7 +23,7 @@ export default async function Pedidos() {
                 {q.service ? ` · ${q.service}` : ""}
               </small>
             </div>
-            <span className={`pill ${q.status.toLowerCase()}`}>{q.status}</span>
+            <span className={`pill ${q.status.toLowerCase()}`}>{STATUS[q.status] ?? q.status}</span>
           </header>
           <p className="inq-msg">{q.message}</p>
           <p className="inq-contact">
@@ -36,11 +38,11 @@ export default async function Pedidos() {
                 <option value="CONTACTADO">Contactado</option>
                 <option value="FECHADO">Fechado</option>
               </select>
-              <button className="btn dark sm" type="submit">Guardar estado</button>
+              <SubmitButton className="btn outline sm">Guardar estado</SubmitButton>
             </form>
             <form action={deleteInquiry}>
               <input type="hidden" name="id" value={q.id} />
-              <button className="btn danger sm" type="submit">Apagar</button>
+              <SubmitButton className="btn danger sm" confirm={`Apagar o pedido de ${q.name}? Esta acção não pode ser desfeita.`}>Apagar</SubmitButton>
             </form>
           </div>
         </article>

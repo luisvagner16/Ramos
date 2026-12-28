@@ -40,11 +40,16 @@ npm run dev                 # http://localhost:3000  ·  admin em /admin
 
 ## Fotografias
 
-Sem fotografia, as secções mostram um bloco verde com folhas. Pode:
-- enviar as imagens em **Admin → Conteúdo / Projectos** (limite de 4 MB cada), ou
+Sem fotografia, as secções mostram uma planta de jardim desenhada, sempre a mesma para cada projecto. Pode:
+- enviar as imagens em **Admin → Conteúdo / Projectos** (JPG, PNG, WebP ou AVIF, limite de 4 MB cada), ou
 - colocá-las em `public/images/` e usar o caminho no campo, por exemplo `/images/hero.jpg`.
+
+Use só fotografias de trabalhos da empresa nos projectos.
 
 ## Notas
 
 - Os números da secção "Experiência" e o email/telefone são **valores de exemplo**; corrija-os em Admin → Conteúdo.
-- O formulário de proposta tem um campo-armadilha contra robôs, mas não limita o número de envios. Para tráfego real, acrescente limite de pedidos e aviso por email (por exemplo com Resend).
+- Os passos de "Como trabalhamos" são uma proposta de texto; ajuste-os ao processo real em Admin → Conteúdo.
+- O formulário de proposta tem um campo-armadilha contra robôs e aceita até 5 pedidos por hora do mesmo email. Não limita por endereço IP nem avisa por email: para tráfego real, acrescente ambos (por exemplo com a firewall da Vercel e o Resend).
+- Defina `NEXT_PUBLIC_SITE_URL` quando tiver domínio próprio. É usado no mapa do site e nas partilhas.
+- As decisões de design estão em `DESIGN.md`.

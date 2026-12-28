@@ -1,59 +1,72 @@
-export function Botanical({ i }: { i: number }) {
-  const common = { viewBox: "0 0 160 160", fill: "none", stroke: "currentColor", strokeWidth: 1.2, "aria-hidden": true } as const;
-  const n = i % 3;
-  if (n === 0)
-    return (
-      <svg {...common}>
-        <path d="M80 18c-14 22-14 52 0 76 14-24 14-54 0-76Z" />
-        <path d="M72 100c-22-6-44-30-50-52 24 4 46 26 50 52Z" />
-        <path d="M88 100c22-6 44-30 50-52-24 4-46 26-50 52Z" />
-      </svg>
-    );
-  if (n === 1)
-    return (
-      <svg {...common}>
-        <path d="M74 26c22-6 40 4 40 4s-8 32-34 44c-20-4-26-28-6-48Z" />
-        <path d="M24 82c18-10 38 2 44 20-8 20-30 26-42 10-6-8-4-20-2-30Z" />
-        <path d="M92 84c22-2 34 0 38 6-2 26-10 46-24 50-14-8-18-34-14-56Z" />
-      </svg>
-    );
-  return (
-    <svg {...common}>
-      <circle cx="88" cy="40" r="30" />
-      <circle cx="48" cy="86" r="30" />
-      <circle cx="108" cy="100" r="30" />
-    </svg>
-  );
-}
+import Link from "next/link";
+import Elevation from "./Elevation";
+import Plan from "./Plan";
 
-function Leaf() {
-  return (
-    <svg viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden width="72" height="72">
-      <path d="M80 18c-14 22-14 52 0 76 14-24 14-54 0-76Z" />
-      <path d="M72 100c-22-6-44-30-50-52 24 4 46 26 50 52Z" />
-      <path d="M88 100c22-6 44-30 50-52-24 4-46 26-50 52Z" />
-    </svg>
-  );
-}
+type PicProps = { src?: string; alt?: string; seed?: string; type?: string; className?: string; eager?: boolean };
 
-/** Imagem do conteúdo; se ainda não houver foto, mostra um bloco verde com folhas. */
-export function Pic({ src, alt = "", className = "", eager = false }: { src?: string; alt?: string; className?: string; eager?: boolean }) {
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} className={className} loading={eager ? "eager" : "lazy"} />;
-  }
+/** Fotografia do conteúdo. Sem fotografia, desenha a planta do projecto (`seed`) ou, sem `seed`, um alçado. */
+export function Pic({ src, alt = "", seed, type, className = "", eager = false }: PicProps) {
   return (
-    <div className={`pic-empty ${className}`} role="img" aria-label={alt || "Imagem por adicionar"}>
-      <Leaf />
+    <div className={`pic ${className}`}>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" />
+      ) : seed ? (
+        <Plan seed={seed} type={type} />
+      ) : (
+        <Elevation />
+      )}
     </div>
   );
 }
 
-/** Título com a parte final em itálico, como no design. */
-export function Title({ main, accent, as: Tag = "h2", className = "" }: { main: string; accent: string; as?: "h1" | "h2"; className?: string }) {
+/** Junta as duas partes do título guardadas no admin. */
+export function Title({ main, accent, as: Tag = "h2" }: { main: string; accent: string; as?: "h1" | "h2" }) {
+  return <Tag className={Tag}>{[main, accent].filter(Boolean).join(" ")}</Tag>;
+}
+
+export function Brand() {
   return (
-    <Tag className={`display ${className}`}>
-      {main} <em>{accent}</em>
-    </Tag>
+    <Link href="/" className="brand" aria-label="Ramos & Cunha, página inicial">
+      <span className="mono" aria-hidden>
+        R/C
+      </span>
+      <span className="brand-txt">
+        <strong>
+          Ramos <em>&amp;</em> Cunha
+        </strong>
+        <small>Paisagismo e jardinagem</small>
+      </span>
+    </Link>
+  );
+}
+
+type ProjectInfo = { title: string; category: string; location: string; year: string; image: string };
+
+export function ProjectCard({ p, as: Heading = "h3" }: { p: ProjectInfo; as?: "h2" | "h3" }) {
+  const meta = [p.category, p.location, p.year].filter(Boolean).join(" · ");
+  return (
+    <article className="proj">
+      <Pic src={p.image} alt={p.title} seed={p.title} type={p.category} />
+      <Heading>{p.title}</Heading>
+      {meta && <p>{meta}</p>}
+    </article>
+  );
+}
+
+/** Contactos directos; só mostra os que estiverem preenchidos no admin. */
+export function ContactLinks({ c }: { c: Record<string, string> }) {
+  const wa = c.contact_whatsapp.replace(/\D/g, "");
+  return (
+    <>
+      {c.contact_phone && <a href={`tel:${c.contact_phone.replace(/\s+/g, "")}`}>{c.contact_phone}</a>}
+      {wa && (
+        <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      )}
+      {c.contact_email && <a href={`mailto:${c.contact_email}`}>{c.contact_email}</a>}
+      {c.contact_address && <span>{c.contact_address}</span>}
+    </>
   );
 }

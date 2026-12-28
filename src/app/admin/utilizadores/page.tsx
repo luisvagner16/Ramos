@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import SubmitButton from "@/components/SubmitButton";
 import { saveAdmin, deleteAdmin } from "../actions";
 
 const ERROS: Record<string, string> = {
@@ -19,7 +20,15 @@ export default async function Utilizadores({ searchParams }: { searchParams: { o
       {searchParams.ok && <p className="ok" role="status">Alterações guardadas.</p>}
       {searchParams.erro && <p className="err" role="alert">{ERROS[searchParams.erro] ?? "Não foi possível guardar."}</p>}
 
+      <div className="tbl-box">
       <table className="tbl">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th><span className="sr">Acções</span></th>
+          </tr>
+        </thead>
         <tbody>
           {users.map((u) => (
             <tr key={u.id}>
@@ -29,7 +38,7 @@ export default async function Utilizadores({ searchParams }: { searchParams: { o
                 {u.id !== me.id && (
                   <form action={deleteAdmin}>
                     <input type="hidden" name="id" value={u.id} />
-                    <button className="btn danger sm" type="submit">Apagar</button>
+                    <SubmitButton className="btn danger sm" confirm={`Apagar a conta de ${u.name}?`}>Apagar</SubmitButton>
                   </form>
                 )}
               </td>
@@ -37,6 +46,7 @@ export default async function Utilizadores({ searchParams }: { searchParams: { o
           ))}
         </tbody>
       </table>
+      </div>
 
       <h2>Adicionar ou alterar utilizador</h2>
       <p className="muted">Se o email já existir, o nome e a palavra-passe são actualizados (deixe a palavra-passe vazia para a manter).</p>
@@ -46,7 +56,7 @@ export default async function Utilizadores({ searchParams }: { searchParams: { o
           <label>Email<input name="email" type="email" required /></label>
         </div>
         <label>Palavra-passe<input name="password" type="password" minLength={10} autoComplete="new-password" /></label>
-        <button className="btn dark" type="submit">Guardar utilizador</button>
+        <SubmitButton>Guardar utilizador</SubmitButton>
       </form>
     </>
   );
